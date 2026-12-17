@@ -29,16 +29,50 @@ d3.json("got_social_graph.json").then(function (graph) {
     .domain([0, maxWeight])
     .range(d3.schemeBlues[9]);
 
-  // ===== Étape 4 : dessin de la grille =====
+  // ===== Étape 5 : échelle discrète scaleBand =====
+  const positionsPersonnages = d3.range(graph.nodes.length);
+
+  const echellexy = d3.scaleBand()
+    .range([0, 800])
+    .domain(positionsPersonnages)
+    .paddingInner(0.1)
+    .align(0)
+    .round(true);
+
+  // Grille (étape 4, mais positionnée avec echellexy)
   const matrixViz = svg.selectAll("rect")
     .data(adjacencymatrix)
     .join("rect")
-    .attr("width", 5)
-    .attr("height", 5)
-    .attr("x", d => d.x * 6)
-    .attr("y", d => d.y * 6)
+    .attr("width", echellexy.bandwidth())
+    .attr("height", echellexy.bandwidth())
+    .attr("x", d => echellexy(d.x))
+    .attr("y", d => echellexy(d.y))
     .style("stroke", "#ffffff")
     .style("stroke-width", "0.2px")
     .style("fill", d => scale(d.weight));
+
+  // Étiquettes des lignes (à gauche)
+  const rows = svg.append("g")
+    .selectAll("text")
+    .data(graph.nodes)
+    .join("text")
+    .attr("transform", d => `translate(0, ${echellexy(d.id)})`)
+    .attr("x", -4)
+    .attr("dy", echellexy.bandwidth())
+    .attr("text-anchor", "end")
+    .style("font-size", "6px")
+    .text(d => d.character);
+
+  // Étiquettes des colonnes (en haut, tournées à -90°)
+  const columns = svg.append("g")
+    .selectAll("text")
+    .data(graph.nodes)
+    .join("text")
+    .attr("transform", d => `translate(${echellexy(d.id)}, 0) rotate(-90)`)
+    .attr("x", 4)
+    .attr("dy", echellexy.bandwidth())
+    .attr("text-anchor", "start")
+    .style("font-size", "6px")
+    .text(d => d.character);
 
 });
