@@ -17,7 +17,7 @@ d3.json("got_social_graph.json").then(function (graph) {
   console.log("Nb liens :", graph.links.length);
 
   // Création de la matrice (107 x 107 cellules)
-  const adjacencymatrix = createAdjacencyMatrix(graph.nodes, graph.links);
+  const adjacencymatrix = createAdjacencyMatrix(graph.nodes, graph.links, undefined, true);
   console.log("Nb cellules :", adjacencymatrix.length);
   console.log("Exemple de cellule :", adjacencymatrix[0]);
 
@@ -28,6 +28,18 @@ d3.json("got_social_graph.json").then(function (graph) {
   const scale = d3.scaleQuantize()
     .domain([0, maxWeight])
     .range(d3.schemeBlues[9]);
+
+  // ===== Étape 6 : zones et opacité =====
+  const zoneScale = d3.scaleOrdinal(d3.schemeCategory10);
+
+  const opacityScale = d3.scaleLinear()
+    .domain([0, maxWeight])
+    .range([0.2, 1]);
+
+  // Zone de chaque personnage, au cas où zone_s / zone_t n'existeraient pas
+  const zoneById = new Map(graph.nodes.map(n => [n.id, n.zone]));
+  const zoneS = d => d.zone_s !== undefined ? d.zone_s : zoneById.get(d.x);
+  const zoneT = d => d.zone_t !== undefined ? d.zone_t : zoneById.get(d.y);
 
   // ===== Étape 5 : échelle discrète scaleBand =====
   const positionsPersonnages = d3.range(graph.nodes.length);
@@ -49,7 +61,8 @@ d3.json("got_social_graph.json").then(function (graph) {
     .attr("y", d => echellexy(d.y))
     .style("stroke", "#ffffff")
     .style("stroke-width", "0.2px")
-    .style("fill", d => scale(d.weight));
+    .style("fill", d => zoneS(d) === zoneT(d) ? zoneScale(zoneS(d)) : "#999")
+    .style("opacity", d => d.weight > 0 ? opacityScale(d.weight) : 0);
 
   // Étiquettes des lignes (à gauche)
   const rows = svg.append("g")
