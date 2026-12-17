@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>TP4 - Matrice d'adjacence GoT</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+  <h1>TP4 – Réseau des personnages de Game of Thrones</h1>
+
+  <!-- servira à l'étape 7 -->
+  <label for="ordre">Ordre :</label>
+  <select id="ordre">
+    <option value="appearances">Apparition</option>
+    <option value="zones">Zones</option>
+    <option value="influences">Influence</option>
+  </select>
+
+  <div id="visu-tp4"></div>
+
+  <script src="matrixManagement.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
